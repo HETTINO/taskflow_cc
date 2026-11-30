@@ -160,3 +160,33 @@ La pantalla "Nueva tarea" (`/new`) valida los datos antes de preparar una tarea.
 - **Formulario válido:** escribir un título de 3 o más caracteres. El formulario se cierra y la lista muestra "Formulario válido: ...".
 - **Con fecha:** elegir un día en el calendario. El mensaje agrega "(para el dd/mm/aaaa)".
 - **Cancelar:** volver con la flecha ←. No aparece ningún mensaje.
+
+## CRUD de tareas (POST, PATCH y DELETE)
+
+TaskFlow crea, edita y elimina tareas mediante peticiones HTTP con Dio. La capa de datos sigue el recorrido: pantalla → `TasksViewModel` → `TaskRepository` → `TaskApiService` → API.
+
+| Operación | Método HTTP | Endpoint | Dónde se usa en la app |
+|---|---|---|---|
+| Crear | `POST` | `/todos` | Botón **Nueva tarea** y formulario (`/new`) |
+| Editar título | `PATCH` | `/todos/{id}` | Botón **Editar título** en el detalle |
+| Eliminar | `DELETE` | `/todos/{id}` | Botón **Eliminar tarea** en el detalle, con diálogo de confirmación |
+
+**Regla de éxito:** el mensaje de éxito ("Tarea creada", "Tarea actualizada") se muestra solo después del `await`, cuando la API respondió bien. Si la petición falla, el `catch` muestra un mensaje de error ("No se pudo crear la tarea", "No se pudo actualizar", "No se pudo eliminar la tarea") y la lista no cambia.
+
+**Qué envía la API:** solo `title`, `completed` y `userId`. La descripción y la prioridad son datos locales de TaskFlow y no se envían al servidor.
+
+### JSONPlaceholder simula las escrituras
+
+JSONPlaceholder responde como si guardara los cambios, pero **no los conserva**. Por eso:
+
+- Al reiniciar la app o volver a consultar, las tareas creadas, editadas o eliminadas vuelven a su estado original.
+- Al crear una tarea, la API responde siempre con el mismo `id` (201), por lo que dos tareas creadas seguidas comparten identificador.
+- Editar o eliminar una tarea creada en la sesión puede fallar, porque ese `id` no existe realmente en el servidor.
+- La fecha límite del formulario (sesión 9) no se envía ni se guarda, porque la API y el modelo `Task` no tienen ese campo.
+
+### Cómo probarlo
+
+- **Crear:** pulsar **Nueva tarea**, llenar el formulario y guardar. Aparece "Tarea creada" y la tarea queda al final de la lista.
+- **Editar:** abrir una tarea original, pulsar **Editar título**, escribir un título de 3 o más caracteres y guardar. Aparece "Tarea actualizada".
+- **Eliminar:** abrir una tarea original, pulsar **Eliminar tarea** y confirmar. La app vuelve a la lista sin esa tarea. Al pulsar **Cancelar** en el diálogo, la tarea se conserva.
+- **Error:** desactivar el internet y repetir una operación. Aparece el mensaje de error y no el de éxito.
