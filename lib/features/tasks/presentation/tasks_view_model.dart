@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/task_failure.dart';
 import '../data/task_repository.dart';
 import '../domain/task.dart';
 
@@ -9,6 +10,7 @@ class TasksViewModel extends ChangeNotifier {
   final TaskRepository _repository;
   List<Task> _tasks = [];
   bool isLoading = false;
+  bool isSaving = false;
   String? errorMessage;
 
   List<Task> get tasks => List.unmodifiable(_tasks);
@@ -22,11 +24,13 @@ class TasksViewModel extends ChangeNotifier {
 
     try {
       _tasks = await _repository.getTasks();
+    } on TaskFailure catch (failure) {
+      _tasks = [];
+      errorMessage = failure.message;
     } catch (error) {
       _tasks = [];
-      errorMessage =
-          'No pudimos cargar tus tareas. Revisa tu conexión a internet.';
-      debugPrint('Error al cargar tareas: $error');
+      errorMessage = 'Ocurrió un problema inesperado.';
+      debugPrint('Error inesperado: $error');
     } finally {
       isLoading = false;
       notifyListeners();
@@ -58,23 +62,48 @@ class TasksViewModel extends ChangeNotifier {
     String description,
     String priority,
   ) async {
-    final created = await _repository.createTask(title, description, priority);
-    _tasks = [..._tasks, created];
+    if (isSaving) throw const TaskFailure('Ya hay una operación en curso.');
+    isSaving = true;
     notifyListeners();
+    try {
+      final created = await _repository.createTask(
+        title,
+        description,
+        priority,
+      );
+      _tasks = [..._tasks, created];
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 
   Future<void> updateTask(Task task) async {
-    await _repository.updateTask(task);
-    _tasks = [
-      for (final item in _tasks)
-        if (item.id == task.id) task else item,
-    ];
+    if (isSaving) throw const TaskFailure('Ya hay una operación en curso.');
+    isSaving = true;
     notifyListeners();
+    try {
+      await _repository.updateTask(task);
+      _tasks = [
+        for (final item in _tasks)
+          if (item.id == task.id) task else item,
+      ];
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 
   Future<void> deleteTask(int id) async {
-    await _repository.deleteTask(id);
-    _tasks = _tasks.where((task) => task.id != id).toList();
+    if (isSaving) throw const TaskFailure('Ya hay una operación en curso.');
+    isSaving = true;
     notifyListeners();
+    try {
+      await _repository.deleteTask(id);
+      _tasks = _tasks.where((task) => task.id != id).toList();
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 }

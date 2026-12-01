@@ -190,3 +190,37 @@ JSONPlaceholder responde como si guardara los cambios, pero **no los conserva**.
 - **Editar:** abrir una tarea original, pulsar **Editar título**, escribir un título de 3 o más caracteres y guardar. Aparece "Tarea actualizada".
 - **Eliminar:** abrir una tarea original, pulsar **Eliminar tarea** y confirmar. La app vuelve a la lista sin esa tarea. Al pulsar **Cancelar** en el diálogo, la tarea se conserva.
 - **Error:** desactivar el internet y repetir una operación. Aparece el mensaje de error y no el de éxito.
+
+## Errores y recuperación
+
+TaskFlow distingue los fallos de conexión, la espera agotada y las respuestas del servidor, y muestra un mensaje comprensible en lugar de detalles técnicos.
+
+### Cómo se traduce un error
+
+`RemoteTaskRepository.getTasks()` captura el `DioException` de Dio y lanza un `TaskFailure` (`lib/core/task_failure.dart`), una excepción propia del proyecto que solo lleva un mensaje para el usuario. `TasksViewModel.loadTasks()` captura `TaskFailure`, guarda el mensaje en `errorMessage` y la lista lo muestra con el botón **Reintentar**.
+
+| Situación | Cómo se detecta | Mensaje que ve el usuario |
+|---|---|---|
+| Espera agotada | `connectionTimeout` o `receiveTimeout` | "El servidor tardó demasiado." |
+| Respuesta del servidor | El error trae `response.statusCode` (4xx o 5xx) | "La API respondió con HTTP {código}." |
+| Sin conexión | Cualquier otro `DioException` | "Revisa tu conexión a internet." |
+| Datos inesperados | `FormatException` | "La API devolvió datos inesperados." |
+| Error no previsto | Cualquier otra excepción | "Ocurrió un problema inesperado." |
+
+El detalle técnico de los errores inesperados solo se imprime en la consola con `debugPrint`; nunca se muestra en pantalla.
+
+### Control de envíos repetidos
+
+`TasksViewModel` usa la bandera `isSaving`. Mientras una operación de escritura espera la respuesta, el botón **Nueva tarea** muestra "Guardando..." y se deshabilita. La bandera vuelve a `false` en un bloque `finally`, de modo que el botón se habilita tanto si la petición salió bien como si falló. Así un toque rápido no envía dos `POST` y no duplica la tarea.
+
+### Reintentos
+
+Solo se ofrece reintento para la **carga de la lista** (`GET`), porque repetirla es seguro. Crear una tarea no se reintenta automáticamente: repetir un `POST` podría crear la misma tarea dos veces.
+
+### Cómo probarlo
+
+- **Sin conexión:** desactivar Wi-Fi y datos, pulsar el icono de actualizar y ver "Revisa tu conexión a internet.". Reactivar internet y pulsar **Reintentar**; la lista vuelve sin reiniciar la app.
+- **Respuesta del servidor:** cambiar temporalmente `/todos` por `/ruta-inexistente` dentro de `getTasks`, reiniciar y ver "La API respondió con HTTP 404.". Restaurar la ruta y pulsar **Reintentar**.
+- **Espera agotada (opcional):** cambiar `receiveTimeout` a `Duration(milliseconds: 1)` y actualizar. Restaurar `Duration(seconds: 10)` al terminar.
+
+Las rutas y tiempos de prueba no se dejan en el commit.
