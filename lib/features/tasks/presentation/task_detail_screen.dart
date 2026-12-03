@@ -11,9 +11,9 @@ class TaskDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<TasksViewModel>(); // CAMBIO 1
-    final task = viewModel.findTask(taskId); // CAMBIO 1
-    final isSaving = viewModel.isSaving; // CAMBIO 1
+    final viewModel = context.watch<TasksViewModel>();
+    final task = viewModel.findTask(taskId);
+    final isSaving = viewModel.isSaving;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de tarea')),
@@ -47,9 +47,8 @@ class TaskDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton(
-                  onPressed:
-                      isSaving // CAMBIO 2
-                      ? null // CAMBIO 2
+                  onPressed: isSaving
+                      ? null
                       : () async {
                           final controller = TextEditingController(
                             text: task.title,
@@ -105,15 +104,12 @@ class TaskDetailScreen extends StatelessWidget {
                             }
                           }
                         },
-                  child: Text(
-                    isSaving ? 'Guardando...' : 'Editar título',
-                  ), // CAMBIO 3
+                  child: Text(isSaving ? 'Guardando...' : 'Editar título'),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed:
-                      isSaving // CAMBIO 4
-                      ? null // CAMBIO 4
+                  onPressed: isSaving
+                      ? null
                       : () async {
                           final confirmed = await showDialog<bool>(
                             context: context,

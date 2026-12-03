@@ -224,3 +224,17 @@ Solo se ofrece reintento para la **carga de la lista** (`GET`), porque repetirla
 - **Espera agotada (opcional):** cambiar `receiveTimeout` a `Duration(milliseconds: 1)` y actualizar. Restaurar `Duration(seconds: 10)` al terminar.
 
 Las rutas y tiempos de prueba no se dejan en el commit.
+
+## Pruebas automáticas
+
+TaskFlow incluye pruebas que no dependen de internet: usan un `FakeTaskRepository` en memoria en lugar de consultar JSONPlaceholder.
+
+| Archivo | Qué comprueba |
+|---|---|
+| `test/task_model_test.dart` | `Task.fromJson` convierte `completed` y completa los campos ausentes con valores por defecto |
+| `test/tasks_view_model_test.dart` | El ViewModel queda vacío tras cargar cero tareas y guarda el mensaje cuando la carga falla |
+| `test/task_widgets_test.dart` | El formulario rechaza un título vacío y la lista muestra el estado vacío |
+
+`test/fake_task_repository.dart` es el Repository falso que usan las pruebas del ViewModel y de widgets.
+
+**Cómo ejecutarlas:** `flutter test` desde la raíz del proyecto.
