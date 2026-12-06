@@ -148,7 +148,7 @@ class TaskDetailScreen extends StatelessWidget {
                         },
                   child: Text(
                     isSaving ? 'Guardando...' : 'Eliminar tarea',
-                  ), // CAMBIO 5
+                  ),
                 ),
               ],
             ),

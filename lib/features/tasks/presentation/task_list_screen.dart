@@ -2,11 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/user_preferences.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
 
-class TaskListScreen extends StatelessWidget {
-  const TaskListScreen({super.key});
+class TaskListScreen extends StatefulWidget {
+  const TaskListScreen({super.key, this.preferences});
+
+  final UserPreferences? preferences;
+
+  @override
+  State<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen> {
+  String? _name;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadName();
+  }
+
+  Future<void> _loadName() async {
+    final preferences = widget.preferences;
+    if (preferences == null) return;
+    final name = await preferences.readName();
+    if (!mounted) return;
+    setState(() => _name = name);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +38,17 @@ class TaskListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis tareas'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Mis tareas'),
+            if (_name != null)
+              Text(
+                'Hola, $_name',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
@@ -22,6 +56,14 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () async {
+              await context.push('/settings');
+              _loadName();
+            },
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),

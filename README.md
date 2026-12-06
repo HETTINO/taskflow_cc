@@ -238,3 +238,12 @@ TaskFlow incluye pruebas que no dependen de internet: usan un `FakeTaskRepositor
 `test/fake_task_repository.dart` es el Repository falso que usan las pruebas del ViewModel y de widgets.
 
 **Cómo ejecutarlas:** `flutter test` desde la raíz del proyecto.
+
+## Preferencias de usuario
+
+TaskFlow recuerda el nombre mostrado aunque se cierre la aplicación. Se guarda con `shared_preferences` (`SharedPreferencesAsync`) bajo la clave `user_name`, mediante la clase `UserPreferences` (`lib/core/user_preferences.dart`).
+
+- **Pantalla:** Configuración (`/settings`), a la que se llega con el icono de engranaje de la lista.
+- **Nombre inicial:** si todavía no hay nada guardado, se muestra "Estudiante".
+- **Alcance:** es una preferencia local del dispositivo. **No es una sesión autenticada**: la API de práctica no pide autenticación, por eso no se guarda ningún token ni contraseña.
+- **Encabezado:** la lista de tareas muestra "Hola, *nombre*" con el nombre guardado, y se actualiza al volver de Configuración.
