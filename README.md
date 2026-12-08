@@ -247,3 +247,16 @@ TaskFlow recuerda el nombre mostrado aunque se cierre la aplicación. Se guarda 
 - **Nombre inicial:** si todavía no hay nada guardado, se muestra "Estudiante".
 - **Alcance:** es una preferencia local del dispositivo. **No es una sesión autenticada**: la API de práctica no pide autenticación, por eso no se guarda ningún token ni contraseña.
 - **Encabezado:** la lista de tareas muestra "Hola, *nombre*" con el nombre guardado, y se actualiza al volver de Configuración.
+
+## Búsqueda y filtros
+
+La lista de tareas permite buscar por título y filtrar por estado sin volver a consultar la API.
+
+- **Buscar por título:** compara el texto escrito con el título sin distinguir mayúsculas ni espacios sobrantes.
+- **Solo pendientes:** oculta las tareas completadas.
+- **Limpiar filtros:** borra el texto y apaga el interruptor para recuperar la lista completa.
+- **Sin resultados:** si ninguna tarea cumple los filtros, se muestra "No hay resultados para estos filtros." Es un estado distinto de la lista remota vacía.
+
+**Cómo funciona:** `TasksViewModel` conserva la lista original (`tasks`) y calcula `visibleTasks` a partir de ella con `query` y `onlyPending`. Un filtro solo cambia qué se muestra y no elimina datos. Los controles viven en `task_search_controls.dart`, con un `TextEditingController` propio para no perder el foco.
+
+**Accesibilidad:** los botones con solo icono (Actualizar y Configuración) tienen `tooltip`, y el estado de cada tarea se indica con un icono además del color.
